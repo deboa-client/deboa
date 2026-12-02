@@ -4,7 +4,6 @@ resolver = "3"
 # Include both parts of the library in the workspace
 members = [
     "deboa",
-    "deboa-macros",
 ]
 
 [workspace.package]
@@ -25,10 +24,10 @@ cookie = { version = "0.18.2" }
 deboa = { version = "0.1.5-beta.7" }
 deboa-extras = { version = "0.1.1-beta.6" }
 deboa-tokio = { version = "0.1.4-beta.8" }
-hashbrown = "0.17.1"
+hashbrown = "0.17.2"
 http = "1"
 hyper = { version = "1.11.1", features = ["client"], default-features = false }
-hyper-body-utils = { version = "0.1.18", default-features = false }
+hyper-body-utils = { version = "0.1.19", default-features = false }
 multer = "3.1.0"
 rstest = "0.29.0"
 serde = { version = "1.0.217", features = ["derive"] }
