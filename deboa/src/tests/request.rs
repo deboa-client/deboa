@@ -115,7 +115,7 @@ fn test_into_request_from_str_slice() -> TestResult<()> {
 #[test]
 fn test_into_request_from_string() -> TestResult<()> {
     let url = test_url();
-    let post_url = format!("{}posts/{}", &url, 1);
+    let post_url = format!("{}posts/{}", url, 1);
     let request = post_url
         .clone()
         .into_request()?;
@@ -496,6 +496,7 @@ fn test_request_from_parts() -> TestResult<()> {
 
     let (my_parts, my_body) = request.into_parts();
     expect(my_parts.method).to_be(eq(Method::POST));
+    #[allow(clippy::match_like_matches_macro)]
     expect(my_body).to_have(custom(
         |body| match body {
             HttpBody::Standard(bytes)
