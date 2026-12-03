@@ -237,8 +237,8 @@ impl<'a> IntoHeaders for &'a [(&'a str, &'a str)] {
         let mut headers = HeaderMap::new();
         for (key, value) in self {
             headers.insert(
-                HeaderName::from_str(&key).expect("Invalid header name"),
-                HeaderValue::from_str(&value).expect("Invalid header value"),
+                HeaderName::from_str(key).expect("Invalid header name"),
+                HeaderValue::from_str(value).expect("Invalid header value"),
             );
         }
         Ok(headers)
@@ -275,6 +275,7 @@ impl<'a> IntoHeaders for Vec<(&'a str, &'a str)> {
 /// ```
 pub trait MethodExt: private::MethodExtSealed {
     /// Create a request from a URL
+    #[allow(clippy::wrong_self_convention)]
     fn from_url(self, url: &str) -> Result<DeboaRequestBuilder>;
     /// Create a request to a URL
     fn to_url(self, url: &str) -> Result<DeboaRequestBuilder>;

@@ -136,32 +136,22 @@ pub struct Http2SettingsBuilder {}
 
 impl Http2SettingsBuilder {}
 
+#[derive(Default)]
 /// HTTP/2 connection settings
 pub struct Http2Settings {}
 
 impl Http2Settings {}
-
-impl Default for Http2Settings {
-    fn default() -> Self {
-        Http2Settings {}
-    }
-}
 
 /// HTTP/3 connection settings builder
 pub struct Http3SettingsBuilder {}
 
 impl Http3SettingsBuilder {}
 
+#[derive(Default)]
 /// HTTP/3 connection settings
 pub struct Http3Settings {}
 
 impl Http3Settings {}
-
-impl Default for Http3Settings {
-    fn default() -> Self {
-        Http3Settings {}
-    }
-}
 
 /// Protocol settings builder allow us to customize each HTTP
 /// protocol implementation in a less caotic way

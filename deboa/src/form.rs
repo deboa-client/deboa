@@ -75,7 +75,7 @@ use hyper_body_utils::HttpBody;
 use url::Url;
 use urlencoding::encode;
 
-pub(self) const ENCODED_FORM_TYPE: &str = "application/x-www-form-urlencoded";
+const ENCODED_FORM_TYPE: &str = "application/x-www-form-urlencoded";
 
 /// Encoded form
 #[derive(Debug, Clone)]
@@ -174,12 +174,7 @@ impl TryFrom<(Url, Method, EncodedForm)> for DeboaRequest {
     fn try_from(value: (Url, Method, EncodedForm)) -> Result<Self, Self::Error> {
         DeboaRequest::from(value.0)?
             .method(value.1)
-            .bytes(
-                &value
-                    .2
-                    .build()
-                    .to_vec(),
-            )
+            .bytes(&value.2.build())
             .build()
     }
 }
