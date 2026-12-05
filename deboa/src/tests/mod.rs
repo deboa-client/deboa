@@ -3,6 +3,7 @@
 use ::url::Url;
 use http::Uri;
 
+mod body;
 mod cache;
 mod conn;
 #[cfg(feature = "cookie")]

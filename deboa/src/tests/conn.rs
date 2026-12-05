@@ -1,18 +1,16 @@
-use std::{
-    net::{IpAddr, Ipv4Addr},
-    time::Duration,
+use crate::{
+    TestResult,
+    cert::{Certificate, ContentEncoding, Identity},
+    conn::ConnectionConfig,
 };
-
 use caramelo::{
     expect,
     matchers::{eq, truthy},
 };
 use http::Version;
-
-use crate::{
-    TestResult,
-    cert::{Certificate, ContentEncoding, Identity},
-    conn::ConnectionConfig,
+use std::{
+    net::{IpAddr, Ipv4Addr},
+    time::Duration,
 };
 
 pub struct ACertificate {
