@@ -663,42 +663,6 @@ impl DeboaRequestBuilder {
         self
     }
 
-    /// Set the body of the request as raw bytes.
-    ///
-    /// # Arguments
-    ///
-    /// * `body` - The body.
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The request builder.
-    ///
-    #[inline]
-    pub fn bytes(mut self, body: &[u8]) -> Self {
-        *self
-            .inner
-            .body_mut() = HttpBody::bytes(body);
-        self
-    }
-
-    /// Set the body of the request as raw bytes.
-    ///
-    /// # Arguments
-    ///
-    /// * `body` - The body.
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The request builder.
-    ///
-    #[inline]
-    pub fn body(mut self, body: HttpBody) -> Self {
-        *self
-            .inner
-            .body_mut() = body;
-        self
-    }
-
     /// Set the headers of the request.
     ///
     /// # Arguments
@@ -757,6 +721,66 @@ impl DeboaRequestBuilder {
                     .map_err(|e| DeboaError::Header { message: e.to_string() })?,
             );
         Ok(self)
+    }
+
+    /// Add bearer auth to the request.
+    ///
+    /// # Arguments
+    ///
+    /// * `token` - The token.
+    ///
+    /// # Returns
+    ///
+    /// * `Self` - The request builder.
+    ///
+    /// # Examples
+    ///
+    /// ```rust,compile_fail
+    /// use deboa::request::post;
+    ///
+    /// let request = post("https://jsonplaceholder.typicode.com/posts")?
+    ///   .header(header::CONTENT_TYPE, "application/json")
+    ///   .bearer_auth("token")
+    ///   .raw_body(b"{\"title\": \"foo\", \"body\": \"bar\", \"userId\": 1}")
+    ///   .build()?;
+    /// let response = request.send_with(&mut client).await?;
+    /// assert_eq!(response.status(), 201);
+    /// ```
+    #[inline]
+    pub fn bearer_auth(self, token: &str) -> Result<Self> {
+        self.header(header::AUTHORIZATION, format!("Bearer {token}").as_str())
+    }
+
+    /// Add basic auth to the request.
+    ///
+    /// # Arguments
+    ///
+    /// * `username` - The username.
+    /// * `password` - The password.
+    ///
+    /// # Returns
+    ///
+    /// * `Self` - The request builder.
+    ///
+    /// # Examples
+    ///
+    /// ```rust,compile_fail
+    /// use deboa::request::post;
+    ///
+    /// let request = post("https://jsonplaceholder.typicode.com/posts")?
+    ///   .header(header::CONTENT_TYPE, "application/json")
+    ///   .basic_auth("username", "password")
+    ///   .raw_body(b"{\"title\": \"foo\", \"body\": \"bar\", \"userId\": 1}")
+    ///   .build()?;
+    /// let response = request.send_with(&mut client).await?;
+    /// assert_eq!(response.status(), 201);
+    /// ```
+    #[inline]
+    pub fn basic_auth(self, username: &str, password: &str) -> Result<Self> {
+        self.header(
+            header::AUTHORIZATION,
+            format!("Basic {}", STANDARD.encode(format!("{username}:{password}"))).as_str(),
+        )
     }
 
     #[cfg(feature = "cookie")]
@@ -890,64 +914,55 @@ impl DeboaRequestBuilder {
             .body(HttpBody::bytes(&body_type.serialize(body)?)))
     }
 
-    /// Add bearer auth to the request.
+    /// Set the body of the request as raw bytes.
     ///
     /// # Arguments
     ///
-    /// * `token` - The token.
+    /// * `body` - The body.
     ///
     /// # Returns
     ///
     /// * `Self` - The request builder.
     ///
-    /// # Examples
-    ///
-    /// ```rust,compile_fail
-    /// use deboa::request::post;
-    ///
-    /// let request = post("https://jsonplaceholder.typicode.com/posts")?
-    ///   .header(header::CONTENT_TYPE, "application/json")
-    ///   .bearer_auth("token")
-    ///   .raw_body(b"{\"title\": \"foo\", \"body\": \"bar\", \"userId\": 1}")
-    ///   .build()?;
-    /// let response = request.send_with(&mut client).await?;
-    /// assert_eq!(response.status(), 201);
-    /// ```
     #[inline]
-    pub fn bearer_auth(self, token: &str) -> Result<Self> {
-        self.header(header::AUTHORIZATION, format!("Bearer {token}").as_str())
+    pub fn bytes(mut self, body: &[u8]) -> Self {
+        *self
+            .inner
+            .body_mut() = HttpBody::bytes(body);
+        self
     }
 
-    /// Add basic auth to the request.
+    /// Set the body of the request as raw bytes.
     ///
     /// # Arguments
     ///
-    /// * `username` - The username.
-    /// * `password` - The password.
+    /// * `body` - The body.
     ///
     /// # Returns
     ///
     /// * `Self` - The request builder.
     ///
-    /// # Examples
-    ///
-    /// ```rust,compile_fail
-    /// use deboa::request::post;
-    ///
-    /// let request = post("https://jsonplaceholder.typicode.com/posts")?
-    ///   .header(header::CONTENT_TYPE, "application/json")
-    ///   .basic_auth("username", "password")
-    ///   .raw_body(b"{\"title\": \"foo\", \"body\": \"bar\", \"userId\": 1}")
-    ///   .build()?;
-    /// let response = request.send_with(&mut client).await?;
-    /// assert_eq!(response.status(), 201);
-    /// ```
     #[inline]
-    pub fn basic_auth(self, username: &str, password: &str) -> Result<Self> {
-        self.header(
-            header::AUTHORIZATION,
-            format!("Basic {}", STANDARD.encode(format!("{username}:{password}"))).as_str(),
-        )
+    pub fn body(mut self, body: HttpBody) -> Self {
+        *self
+            .inner
+            .body_mut() = body;
+        self
+    }
+
+    /// Set a empty body.
+    ///
+    /// # Returns
+    ///
+    /// * `Self` - The request builder.
+    ///
+    #[inline]
+    pub fn empty(mut self) -> Result<DeboaRequest> {
+        *self
+            .inner
+            .body_mut() = HttpBody::empty();
+
+        Ok(DeboaRequest { inner: self.inner })
     }
 
     /// Build the request. Consuming the builder.

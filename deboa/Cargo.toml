@@ -15,9 +15,14 @@ rust-version.workspace = true
 all-features = true
 
 [features]
-default = []
+default = ["brotli", "gzip", "deflate", "zstd"]
 
 cookie = ["dep:cookie"]
+
+brotli = []
+gzip = []
+deflate = []
+zstd = []
 
 [dependencies]
 async-lock.workspace = true
