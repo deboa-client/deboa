@@ -9,7 +9,7 @@ use crate::{
     response::DeboaResponse,
 };
 use async_lock::RwLock;
-use http::Version;
+use http::{HeaderValue, Version, header::ACCEPT_ENCODING};
 use log::info;
 use std::{
     future::Future,
@@ -195,7 +195,11 @@ where
         self
     }
 
-    /// Set connction pool
+    /// Allow set connction pool
+    ///
+    /// # Arguments
+    ///
+    /// - `pool` - A HttpConnectionPool trait implementation
     pub fn connection_pool(mut self, pool: P) -> Self {
         self.inner.pool = RwLock::new(pool);
         self
@@ -232,6 +236,106 @@ where
     pub fn prior_knowledge(mut self, prior_knowledge: bool) -> Self {
         self.inner
             .prior_knowledge = prior_knowledge;
+        self
+    }
+
+    #[cfg(feature = "brotli")]
+    /// Add brotli compression support
+    ///
+    /// # Notes
+    ///
+    /// If this method is called, it will set Accept-Encoding to "br", on responses it will
+    /// check if Content-Encoding is set to "br"
+    pub fn brotli(mut self) -> Self {
+        self.inner
+            .brotli_decode = true;
+        self
+    }
+
+    /// Remove brotli compression support
+    ///
+    /// # Notes
+    ///
+    /// This function can be regardless brotli compression is supported or not, allowing
+    /// user to disable compression with sever unconditionally
+    pub fn no_brotli(mut self) -> Self {
+        self.inner
+            .brotli_decode = false;
+        self
+    }
+
+    #[cfg(feature = "zstd")]
+    /// Add zstd compression support
+    ///
+    /// # Notes
+    ///
+    /// If this method is called, it will set Accept-Encoding to "zstd", on responses it will
+    /// check if Content-Encoding is set to "zstd"
+    pub fn zstd(mut self) -> Self {
+        self.inner
+            .zstd_decode = true;
+        self
+    }
+
+    /// Remove zstd compression support
+    ///
+    /// # Notes
+    ///
+    /// This function can be regardless zstd compression is supported or not, allowing
+    /// user to disable compression with sever unconditionally
+    pub fn no_zstd(mut self) -> Self {
+        self.inner
+            .zstd_decode = false;
+        self
+    }
+
+    #[cfg(feature = "gzip")]
+    /// Add gzip compression support
+    ///
+    /// # Notes
+    ///
+    /// If this method is called, it will set Accept-Encoding to "gzip", on responses it will
+    /// check if Content-Encoding is set to "gzip"
+    pub fn gzip(mut self) -> Self {
+        self.inner
+            .gzip_decode = true;
+        self
+    }
+
+    /// Remove gzip compression support
+    ///
+    /// # Notes
+    ///
+    /// This function can be regardless gzip compression is supported or not, allowing
+    /// user to disable compression with sever unconditionally
+    pub fn no_gzip(mut self) -> Self {
+        self.inner
+            .gzip_decode = false;
+        self
+    }
+
+    #[cfg(feature = "deflate")]
+    /// Add deflate compression support
+    ///
+    /// # Notes
+    ///
+    /// If this method is called, it will set Accept-Encoding to "deflate", on responses it will
+    /// check if Content-Encoding is set to "deflate"
+    pub fn deflate(mut self) -> Self {
+        self.inner
+            .deflate_decode = true;
+        self
+    }
+
+    /// Remove deflate compression support
+    ///
+    /// # Notes
+    ///
+    /// This function can be regardless deflate compression is supported or not, allowing
+    /// user to disable compression with sever unconditionally
+    pub fn no_deflate(mut self) -> Self {
+        self.inner
+            .deflate_decode = false;
         self
     }
 
@@ -489,6 +593,14 @@ pub struct InnerClient<I, C, P, R> {
     bind_addr: IpAddr,
     protos: Vec<Version>,
     prior_knowledge: bool,
+    #[cfg(feature = "brotli")]
+    brotli_decode: bool,
+    #[cfg(feature = "deflate")]
+    deflate_decode: bool,
+    #[cfg(feature = "gzip")]
+    gzip_decode: bool,
+    #[cfg(feature = "zstd")]
+    zstd_decode: bool,
 }
 
 impl<I, C, P, R> InnerClient<I, C, P, R> {
@@ -595,11 +707,55 @@ impl<I, C, P, R> InnerClient<I, C, P, R> {
     ///
     /// # Returns
     ///
-    /// * `bool` - A request version implies prior knowledge
+    /// * `bool` - True implies prior knowledge
     ///
     #[inline]
     pub fn prior_knowledge(&self) -> bool {
         self.prior_knowledge
+    }
+
+    /// Allow check for brotli support
+    ///
+    /// # Returns
+    ///
+    /// * `bool` - True implies brotli is enabled
+    ///
+    #[inline]
+    pub fn brotli(&self) -> bool {
+        self.brotli_decode
+    }
+
+    /// Allow check for deflate support
+    ///
+    /// # Returns
+    ///
+    /// * `bool` - True implies deflate is enabled
+    ///
+    #[inline]
+    pub fn deflate(&self) -> bool {
+        self.deflate_decode
+    }
+
+    /// Allow check for gzip support
+    ///
+    /// # Returns
+    ///
+    /// * `bool` - True implies gzip is enabled
+    ///
+    #[inline]
+    pub fn gzip(&self) -> bool {
+        self.zstd_decode
+    }
+
+    /// Allow check for zstd support
+    ///
+    /// # Returns
+    ///
+    /// * `bool` - True implies zstd is enabled
+    ///
+    #[inline]
+    pub fn zstd(&self) -> bool {
+        self.zstd_decode
     }
 }
 
@@ -622,6 +778,10 @@ where
             dns_resolver: R::default(),
             protos: vec![Version::HTTP_11],
             prior_knowledge: false,
+            brotli_decode: false,
+            deflate_decode: false,
+            gzip_decode: false,
+            zstd_decode: false,
         }
     }
 }
@@ -636,7 +796,7 @@ where
     type Result = Result<DeboaResponse>;
     type Error = DeboaError;
 
-    async fn call(&self, request: DeboaRequest) -> Result<DeboaResponse> {
+    async fn call(&self, mut request: DeboaRequest) -> Result<DeboaResponse> {
         info!("Building request: {} {}", request.method(), request.uri());
 
         let uri = request
@@ -654,6 +814,29 @@ where
                 message: "Missing host".to_string(),
             }));
         };
+
+        let mut encodings = Vec::new();
+        if self.brotli_decode {
+            encodings.push("br");
+        }
+        if self.gzip_decode {
+            encodings.push("gzip");
+        }
+        if self.zstd_decode {
+            encodings.push("zstd");
+        }
+        if self.deflate_decode {
+            encodings.push("deflate");
+        }
+
+        if !encodings.is_empty() {
+            request
+                .headers_mut()
+                .append(
+                    ACCEPT_ENCODING,
+                    HeaderValue::from_str(&encodings.join(",")).expect("Invalid header value!"),
+                );
+        }
 
         let port = uri
             .port_u16()
