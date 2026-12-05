@@ -4,7 +4,9 @@ use crate::{
     TestResult,
     response::{DeboaResponse, IntoBody},
 };
-use http::{Response, header};
+use bytes::Bytes;
+use caramelo::{expect, matchers::eq};
+use http::{Response, StatusCode, header};
 use hyper_body_utils::HttpBody;
 
 const SAMPLE_TEST: &[u8] = b"Hello, world!";
@@ -181,5 +183,25 @@ fn test_debug() -> TestResult<()> {
     assert!(debug_str.contains("status: 200"));
     assert!(debug_str.contains("headers: {\"content-type\": \"text/html\"}"));
     assert!(debug_str.contains("version: HTTP/2"));
+    Ok(())
+}
+
+#[test]
+fn test_status_code_into_response() -> TestResult<()> {
+    let response: DeboaResponse = StatusCode::OK.into();
+    expect(response.status()).to_be(eq(StatusCode::OK));
+    Ok(())
+}
+
+#[test]
+fn test_status_code_and_str_into_response() -> TestResult<()> {
+    let response: DeboaResponse = (StatusCode::OK, "test").into();
+    expect(response.status()).to_be(eq(StatusCode::OK));
+    match response.inner_body() {
+        HttpBody::Standard(e) => {
+            assert_eq!(e.into_inner(), Some(Bytes::from_static(b"test")));
+        }
+        _ => panic!("Expected Standard body"),
+    }
     Ok(())
 }
