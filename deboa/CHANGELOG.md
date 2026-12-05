@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.7](https://github.com/deboa-client/deboa/compare/v0.1.6...v0.1.7) - 2026-12-05
+
+### Added
+
+- added support to set accepted encoding
+
+### Other
+
+- added more testcases for IntoBody and IntoResponse
+
 ## [0.1.6](https://github.com/deboa-client/deboa/compare/v0.1.5...v0.1.6) - 2026-12-05
 
 ### Other
