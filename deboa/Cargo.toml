@@ -31,21 +31,22 @@ bytes.workspace = true
 cookie = { workspace = true, optional = true }
 hashbrown.workspace = true
 http.workspace = true
-http-body-util = "0.1"
+http-body-util.workspace = true
 hyper = { workspace = true, features = ["client", "http1", "http2"], default-features = false }
 hyper-body-utils = { workspace = true, default-features = false }
-log = "0.4.33"
-regex = { version = "1.12.4", default-features = false }
+log.workspace = true
+regex = { workspace = true, default-features = false }
 serde = { workspace = true }
+smallvec = { workspace = true }
 tackle = { workspace = true }
-thiserror = "2.0.17"
-url = "2.5"
-urlencoding = "2.1"
+thiserror = { workspace = true }
+url = { workspace = true }
+urlencoding = { workspace = true }
 
 [dev-dependencies]
 caramelo.workspace = true
-mime = { version = "0.3.17" }
+mime = { workspace = true }
 multer.workspace = true
-time = { version = "0.3.53" }
-tokio-util = "0.7.19"
+time = { workspace = true }
+tokio-util = { workspace = true }
 tokio = { workspace = true, features = ["net"] }

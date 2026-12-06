@@ -9,8 +9,10 @@ use crate::{
     response::DeboaResponse,
 };
 use async_lock::RwLock;
+use hashbrown::HashSet;
 use http::{HeaderValue, Version, header::ACCEPT_ENCODING};
 use log::info;
+use smallvec::SmallVec;
 use std::{
     future::Future,
     net::{IpAddr, Ipv4Addr},
@@ -593,13 +595,9 @@ pub struct InnerClient<I, C, P, R> {
     bind_addr: IpAddr,
     protos: Vec<Version>,
     prior_knowledge: bool,
-    #[cfg(feature = "brotli")]
     brotli_decode: bool,
-    #[cfg(feature = "deflate")]
     deflate_decode: bool,
-    #[cfg(feature = "gzip")]
     gzip_decode: bool,
-    #[cfg(feature = "zstd")]
     zstd_decode: bool,
 }
 
@@ -815,7 +813,7 @@ where
             }));
         };
 
-        let mut encodings = Vec::new();
+        let mut encodings: SmallVec<[&str; 4]> = SmallVec::new();
         if self.brotli_decode {
             encodings.push("br");
         }
