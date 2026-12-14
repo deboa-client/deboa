@@ -25,7 +25,7 @@ jobs:
         name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       - name: Run release-plz
-        uses: release-plz/action@v0.5
+        uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b
         with:
           command: release
         env:
@@ -46,7 +46,7 @@ jobs:
       - *checkout
       - *install-rust
       - name: Run release-plz
-        uses: release-plz/action@v0.5
+        uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b
         with:
           command: release-pr
         env:
