@@ -1,0 +1,49 @@
+name: CodeQL Advanced
+
+on:
+    push:
+        branches:
+            - main
+    schedule:
+        # Runs at 00:00 UTC every Monday
+        - cron: "0 0 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+    analyze:
+        name: Analyze (${{ matrix.language }})
+        runs-on: ${{ (matrix.language == 'swift' && 'macos-latest') || 'ubuntu-latest' }}
+        permissions:
+            security-events: write
+            actions: read
+            contents: read
+
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - language: rust
+                      build-mode: none
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+              with:
+                 persist-credentials: false
+
+            - name: Initialize CodeQL
+              uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3
+              with:
+                  languages: ${{ matrix.language }}
+                  build-mode: ${{ matrix.build-mode }}
+
+            - if: matrix.build-mode == 'manual'
+              run: |
+                  echo "Run manual build commands here (e.g., cargo build --release)"
+
+            - name: Perform CodeQL Analysis
+              uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3
+              with:
+                  category: "/language:${{ matrix.language }}"
