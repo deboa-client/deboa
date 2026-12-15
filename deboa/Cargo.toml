@@ -35,7 +35,7 @@ http-body-util.workspace = true
 hyper = { workspace = true, features = ["client", "http1", "http2"], default-features = false }
 hyper-body-utils = { workspace = true, default-features = false }
 log.workspace = true
-regex = { workspace = true, default-features = false }
+regex = { workspace = true }
 serde = { workspace = true }
 smallvec = { workspace = true }
 tackle = { workspace = true }
