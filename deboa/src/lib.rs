@@ -9,7 +9,6 @@ use crate::{
     response::DeboaResponse,
 };
 use async_lock::RwLock;
-use hashbrown::HashSet;
 use http::{HeaderValue, Version, header::ACCEPT_ENCODING};
 use log::info;
 use smallvec::SmallVec;
